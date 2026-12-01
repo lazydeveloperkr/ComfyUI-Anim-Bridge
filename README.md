@@ -304,6 +304,42 @@ It requires ComfyUI v0.37.0 or later and the `Comfy-Org/Qwen-Image-2.1`
 models `qwen_image_2.1_int8_convrot`, `qwen3vl_8b_int8_convrot`, and
 `qwen_image_2.1_vae_bf16`, plus Anim Bridge 10 for ordered reference IDs.
 
+### MiniMax H3 Image generation workflow
+
+`workflows/minimax_h3_image_anim.json` generates a still image with MiniMax H3
+Image. Anim sends the prompt and the reference image file names as one ordered
+array, plus the output resolution and the filename prefix:
+
+| Anim node | Connected to |
+| --- | --- |
+| `Anim Prompt Input` | `Anim MiniMax H3 Image Conditioning` `prompt` |
+| `Anim Image References` (`max_references` 8) `references` | `Anim MiniMax H3 Image Conditioning` `ref_images` |
+| `Anim Resolution Input` | `width`, `height` |
+| `Anim Sequence Output` | `Save Image` `filename_prefix` |
+
+**Anim MiniMax H3 Image Conditioning** is the stock `MiniMax H3 Image
+Conditioning` node with its per-image sockets replaced by one `ref_images`
+input for the `Anim Image References` array. It passes the array, in order, as
+`image_1`, `image_2`, …, so the references are `<Picture 1>`, `<Picture 2>`, …
+in array order. Without references it runs text-to-image. It is registered only
+when ComfyUI includes MiniMax H3 Image. Sampling uses the model's six-step sigma
+schedule with `euler` and `BasicGuider` (no CFG). There is no automatic prompt
+rewrite, grain cleanup, Edit Lock or upscale stage.
+
+The character's face follows the prompt wording closely. Prompts that keep
+the face:
+
+- refer to images as `<Picture N>`, not `<Image N>`;
+- name the exact image or sheet panel that is the face reference, and list the
+  traits to keep (face shape, eyes, nose, lips, skin tone, hair);
+- leave out ages or looks that contradict the reference;
+- ask for a gentle expression with the eyes open rather than a wide laugh;
+- frame the subject so the face is large, such as a medium close-up.
+
+It requires ComfyUI with MiniMax H3 Image support and the
+`Comfy-Org/MiniMax-H3-Image` models `minimax_h3_image_pruned_int8_convrot`,
+`qwen3vl_32b_minimax_h3_nvfp4_awq` and `minimax_h3_image_vae_fp16`.
+
 ### Krea2 image-edit workflow
 
 `workflows/krea2_image_edit_anim.json` adapts the upstream Krea2 Identity Edit

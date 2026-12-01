@@ -90,3 +90,60 @@ class GenericGenerationWorkflowsTest(unittest.TestCase):
                     self.assertEqual(nodes[link[3]]['inputs'][link[4]]['link'], link[0])
                 if mode=='text2image':
                     self.assertFalse(any(n['type']=='Krea2EditModelPatch' for n in nodes.values()))
+
+
+class MiniMaxH3ImageWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        path = (
+            pathlib.Path(__file__).parents[1]
+            / 'workflows'
+            / 'minimax_h3_image_anim.json'
+        )
+        self.workflow = json.loads(path.read_text(encoding='utf-8'))
+        self.nodes = {node['id']: node for node in self.workflow['nodes']}
+        self.links = {link[0]: link for link in self.workflow['links']}
+
+    def of_type(self, node_type):
+        return [n for n in self.nodes.values() if n['type'] == node_type]
+
+    def source(self, node, input_name):
+        entry = next(i for i in node['inputs'] if i['name'] == input_name)
+        link = self.links[entry['link']]
+        return self.nodes[link[1]], link[2]
+
+    def test_links_are_consistent(self):
+        for link in self.workflow['links']:
+            self.assertIn(link[0], self.nodes[link[1]]['outputs'][link[2]]['links'])
+            self.assertEqual(self.nodes[link[3]]['inputs'][link[4]]['link'], link[0])
+
+    def test_prompt_and_reference_array_feed_the_h3_image_adapter(self):
+        # Anim sends the prompt and one ordered array of image file names.
+        [references] = self.of_type('AnimImageReferences')
+        self.assertEqual(references['widgets_values'][:2], ['', 8])
+        self.assertFalse(self.of_type('AnimImageInput'))
+        self.assertFalse(self.of_type('MiniMaxH3ImageConditioning'))
+        [conditioning] = self.of_type('AnimMiniMaxH3ImageConditioning')
+        node, slot = self.source(conditioning, 'ref_images')
+        self.assertEqual((node['id'], slot), (references['id'], 3))
+        prompt, _ = self.source(conditioning, 'prompt')
+        self.assertEqual(prompt['type'], 'AnimPromptInput')
+
+    def test_resolution_and_output_are_anim_inputs(self):
+        [conditioning] = self.of_type('AnimMiniMaxH3ImageConditioning')
+        width, width_slot = self.source(conditioning, 'width')
+        height, height_slot = self.source(conditioning, 'height')
+        self.assertEqual(width['type'], 'AnimResolutionInput')
+        self.assertEqual((width['id'], width_slot), (height['id'], height_slot - 1))
+        [save] = self.of_type('SaveImage')
+        prefix, _ = self.source(save, 'filename_prefix')
+        self.assertEqual(prefix['type'], 'AnimSequenceOutput')
+
+    def test_samples_without_cfg_on_the_conditioning_latent(self):
+        [conditioning] = self.of_type('AnimMiniMaxH3ImageConditioning')
+        [sampler] = self.of_type('SamplerCustomAdvanced')
+        latent, slot = self.source(sampler, 'latent_image')
+        self.assertEqual((latent['id'], slot), (conditioning['id'], 1))
+        guider, _ = self.source(sampler, 'guider')
+        self.assertEqual(guider['type'], 'BasicGuider')
+        sigmas, _ = self.source(sampler, 'sigmas')
+        self.assertEqual(len(sigmas['widgets_values'][0].split(',')), 7)

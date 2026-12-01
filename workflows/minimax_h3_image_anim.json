@@ -1,0 +1,830 @@
+{
+  "id": "f8d6262e-3db4-5e2a-9a22-13f7855cc433",
+  "revision": 0,
+  "last_node_id": 40,
+  "last_link_id": 17,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "AnimImageReferences",
+      "pos": [
+        -420,
+        0
+      ],
+      "size": [
+        420,
+        360
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "shape": 6,
+          "links": []
+        },
+        {
+          "localized_name": "masks",
+          "name": "masks",
+          "type": "MASK",
+          "shape": 6,
+          "links": []
+        },
+        {
+          "localized_name": "file_names",
+          "name": "file_names",
+          "type": "STRING",
+          "shape": 6,
+          "links": []
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "type": "ANIM_IMAGE_REFERENCES",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AnimImageReferences"
+      },
+      "widgets_values": [
+        "",
+        8,
+        ""
+      ],
+      "title": "Anim Image References = <Picture 1..N>"
+    },
+    {
+      "id": 10,
+      "type": "UNETLoader",
+      "pos": [
+        40,
+        -360
+      ],
+      "size": [
+        380,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_image_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "MiniMax H3 Image model"
+    },
+    {
+      "id": 11,
+      "type": "CLIPLoader",
+      "pos": [
+        40,
+        -240
+      ],
+      "size": [
+        380,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "title": "Text encoder"
+    },
+    {
+      "id": 12,
+      "type": "VAELoader",
+      "pos": [
+        40,
+        -100
+      ],
+      "size": [
+        380,
+        58
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            3,
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_image_vae_fp16.safetensors"
+      ],
+      "title": "MiniMax H3 Image VAE"
+    },
+    {
+      "id": 20,
+      "type": "AnimPromptInput",
+      "pos": [
+        40,
+        20
+      ],
+      "size": [
+        380,
+        220
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AnimPromptInput"
+      },
+      "widgets_values": [
+        "<Picture 1> is the character reference. Keep her face identical to <Picture 1>. Describe the scene, a gentle expression and a framing where the face is large."
+      ],
+      "title": "Anim Prompt Input"
+    },
+    {
+      "id": 21,
+      "type": "AnimResolutionInput",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AnimResolutionInput"
+      },
+      "widgets_values": [
+        2048,
+        1152
+      ],
+      "title": "Anim Resolution Input"
+    },
+    {
+      "id": 22,
+      "type": "AnimSequenceOutput",
+      "pos": [
+        1020,
+        360
+      ],
+      "size": [
+        320,
+        80
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AnimSequenceOutput"
+      },
+      "widgets_values": [
+        "minimax_h3_image"
+      ],
+      "title": "Anim Sequence Output"
+    },
+    {
+      "id": 30,
+      "type": "AnimMiniMaxH3ImageConditioning",
+      "pos": [
+        500,
+        0
+      ],
+      "size": [
+        460,
+        300
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 3,
+          "shape": 7
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "link": 5,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "link": 6,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "localized_name": "ref_images",
+          "name": "ref_images",
+          "type": "ANIM_IMAGE_REFERENCES",
+          "link": 1,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AnimMiniMaxH3ImageConditioning"
+      },
+      "widgets_values": [
+        "",
+        0,
+        0
+      ],
+      "title": "Anim MiniMax H3 Image Conditioning"
+    },
+    {
+      "id": 31,
+      "type": "RandomNoise",
+      "pos": [
+        1020,
+        -360
+      ],
+      "size": [
+        320,
+        82
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "NOISE",
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        0,
+        "randomize"
+      ],
+      "title": "Seed"
+    },
+    {
+      "id": 32,
+      "type": "KSamplerSelect",
+      "pos": [
+        1020,
+        -240
+      ],
+      "size": [
+        320,
+        58
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "SAMPLER",
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 33,
+      "type": "ManualSigmas",
+      "pos": [
+        1020,
+        -140
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "SIGMAS",
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "1.0, 0.967524, 0.887549, 0.75, 0.532774, 0.232009, 0.0"
+      ],
+      "title": "6 steps"
+    },
+    {
+      "id": 34,
+      "type": "BasicGuider",
+      "pos": [
+        1020,
+        0
+      ],
+      "size": [
+        320,
+        50
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 7
+        },
+        {
+          "localized_name": "conditioning",
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "GUIDER",
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      },
+      "title": "Basic Guider - no CFG"
+    },
+    {
+      "id": 35,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1020,
+        100
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "noise",
+          "name": "noise",
+          "type": "NOISE",
+          "link": 9
+        },
+        {
+          "localized_name": "guider",
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 10
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 11
+        },
+        {
+          "localized_name": "sigmas",
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 12
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            14
+          ]
+        },
+        {
+          "localized_name": "denoised_output",
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      }
+    },
+    {
+      "id": 36,
+      "type": "VAEDecode",
+      "pos": [
+        1020,
+        260
+      ],
+      "size": [
+        320,
+        46
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 14
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 37,
+      "type": "SaveImage",
+      "pos": [
+        1400,
+        0
+      ],
+      "size": [
+        520,
+        560
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": 17,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "minimax_h3_image"
+      ],
+      "title": "MiniMax H3 Image output"
+    },
+    {
+      "id": 40,
+      "type": "MarkdownNote",
+      "pos": [
+        -380,
+        -400
+      ],
+      "size": [
+        380,
+        360
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## MiniMax H3 Image for Anim\n\nAnim sends the prompt and the reference image file names as one ordered array (**Anim Image References**, up to 8). The array order becomes **<Picture 1>, <Picture 2>, …**.\n\n### Prompt rules that keep the character's face\n- Refer to images as `<Picture N>` (not `<Image N>`).\n- Name the exact panel or image that is the face reference, e.g. \"Use the close-up IDENTITY panel of <Picture 1> as the exact face reference\".\n- List the face traits to keep: face shape, eyes, nose, lips, skin tone, hair.\n- Do not add an age or look that contradicts the reference.\n- Prefer a gentle expression with the eyes open; a wide laugh changes the face.\n- Frame so the face is large (medium close-up or closer).\n\nModels (Comfy-Org/MiniMax-H3-Image): `minimax_h3_image_pruned_int8_convrot`, `qwen3vl_32b_minimax_h3_nvfp4_awq`, `minimax_h3_image_vae_fp16`."
+      ],
+      "title": "Read me"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      3,
+      30,
+      5,
+      "ANIM_IMAGE_REFERENCES"
+    ],
+    [
+      2,
+      11,
+      0,
+      30,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      12,
+      0,
+      30,
+      1,
+      "VAE"
+    ],
+    [
+      4,
+      20,
+      0,
+      30,
+      2,
+      "STRING"
+    ],
+    [
+      5,
+      21,
+      0,
+      30,
+      3,
+      "INT"
+    ],
+    [
+      6,
+      21,
+      1,
+      30,
+      4,
+      "INT"
+    ],
+    [
+      7,
+      10,
+      0,
+      34,
+      0,
+      "MODEL"
+    ],
+    [
+      8,
+      30,
+      0,
+      34,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      9,
+      31,
+      0,
+      35,
+      0,
+      "NOISE"
+    ],
+    [
+      10,
+      34,
+      0,
+      35,
+      1,
+      "GUIDER"
+    ],
+    [
+      11,
+      32,
+      0,
+      35,
+      2,
+      "SAMPLER"
+    ],
+    [
+      12,
+      33,
+      0,
+      35,
+      3,
+      "SIGMAS"
+    ],
+    [
+      13,
+      30,
+      1,
+      35,
+      4,
+      "LATENT"
+    ],
+    [
+      14,
+      35,
+      0,
+      36,
+      0,
+      "LATENT"
+    ],
+    [
+      15,
+      12,
+      0,
+      36,
+      1,
+      "VAE"
+    ],
+    [
+      16,
+      36,
+      0,
+      37,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      22,
+      0,
+      37,
+      1,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        500,
+        480
+      ]
+    }
+  },
+  "version": 0.4
+}

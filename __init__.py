@@ -30,6 +30,14 @@ except ImportError:
     _load_audio_file = None
     _StockMiniMaxH3ReferenceToVideo = None
 
+try:
+    from comfy_extras.nodes_minimax_h3 import (
+        MiniMaxH3ImageConditioning as _StockMiniMaxH3ImageConditioning,
+    )
+except ImportError:
+    # Registered only on ComfyUI versions that include MiniMax H3 Image.
+    _StockMiniMaxH3ImageConditioning = None
+
 
 def _completed_outputs(prompt_id):
     # map_function selects results under ComfyUI's queue lock without its
@@ -922,6 +930,61 @@ if io is not None and _StockMiniMaxH3ReferenceToVideo is not None:
             )
 
 
+if io is not None and _StockMiniMaxH3ImageConditioning is not None:
+    class AnimMiniMaxH3ImageConditioning(io.ComfyNode):
+        DESCRIPTION = (
+            'MiniMax H3 Image conditioning that takes the ordered Anim Image '
+            'References array. The references become <Picture 1>, '
+            '<Picture 2>, ... in array order.'
+        )
+
+        @classmethod
+        def define_schema(cls):
+            schema = _StockMiniMaxH3ImageConditioning.define_schema()
+            schema.node_id = 'AnimMiniMaxH3ImageConditioning'
+            schema.display_name = 'Anim MiniMax H3 Image Conditioning'
+            schema.description = cls.DESCRIPTION
+            schema.inputs = list(schema.inputs)
+            for index, input_spec in enumerate(schema.inputs):
+                if input_spec.id == 'images':
+                    schema.inputs[index] = io.Custom(
+                        ANIM_IMAGE_REFERENCES,
+                    ).Input(
+                        'ref_images',
+                        optional=True,
+                        tooltip=(
+                            'Anim Image References output, in Asset order: '
+                            '<Picture 1>, <Picture 2>, ...'
+                        ),
+                    )
+                    break
+            else:
+                raise RuntimeError(
+                    'The stock MiniMax H3 Image images input has changed.'
+                )
+            return schema
+
+        @classmethod
+        def execute(cls, clip, prompt, width, height, vae=None, ref_images=None):
+            if ref_images is not None and not isinstance(ref_images, (tuple, list)):
+                raise TypeError(
+                    'Anim MiniMax H3 Image requires the references output of '
+                    'Anim Image References.'
+                )
+            images = {
+                f'image_{index + 1}': image
+                for index, image in enumerate(ref_images or ())
+            }
+            return _StockMiniMaxH3ImageConditioning.execute(
+                clip=clip,
+                prompt=prompt,
+                width=width,
+                height=height,
+                vae=vae,
+                images=images or None,
+            )
+
+
 def _parse_path_lines(image_paths, max_references):
     if not isinstance(image_paths, str):
         raise ValueError(
@@ -1088,4 +1151,12 @@ if io is not None and _StockMiniMaxH3ReferenceToVideo is not None:
     )
     NODE_DISPLAY_NAME_MAPPINGS['AnimMiniMaxH3ReferenceToVideo'] = (
         'Anim MiniMax H3 Reference to Video'
+    )
+
+if io is not None and _StockMiniMaxH3ImageConditioning is not None:
+    NODE_CLASS_MAPPINGS['AnimMiniMaxH3ImageConditioning'] = (
+        AnimMiniMaxH3ImageConditioning
+    )
+    NODE_DISPLAY_NAME_MAPPINGS['AnimMiniMaxH3ImageConditioning'] = (
+        'Anim MiniMax H3 Image Conditioning'
     )

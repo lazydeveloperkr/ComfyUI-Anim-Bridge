@@ -103,6 +103,27 @@ class _StockMiniMaxH3ReferenceToVideo:
         return ('positive', 'latent')
 
 
+class _StockMiniMaxH3ImageConditioning:
+    last_execute = None
+
+    @classmethod
+    def define_schema(cls):
+        return types.SimpleNamespace(
+            node_id='MiniMaxH3ImageConditioning',
+            display_name='MiniMax H3 Image Conditioning',
+            description='',
+            inputs=[
+                types.SimpleNamespace(id=input_id)
+                for input_id in ('clip', 'vae', 'prompt', 'width', 'height', 'images')
+            ],
+        )
+
+    @classmethod
+    def execute(cls, **kwargs):
+        cls.last_execute = kwargs
+        return ('positive', 'latent')
+
+
 class _ImageTensor:
     def __init__(self, name):
         self.name = name
@@ -167,6 +188,9 @@ def _load_bridge():
     minimax_module = types.ModuleType('comfy_extras.nodes_minimax_h3')
     minimax_module.MiniMaxH3ReferenceToVideo = (
         _StockMiniMaxH3ReferenceToVideo
+    )
+    minimax_module.MiniMaxH3ImageConditioning = (
+        _StockMiniMaxH3ImageConditioning
     )
     server_module = types.ModuleType('server')
     server_module.PromptServer = type(
@@ -415,6 +439,49 @@ class AnimBridgeNodeTest(unittest.TestCase):
         self.assertEqual(inputs['ref_videos'].type_name, 'ANIM_VIDEO_REFERENCES')
         self.assertEqual(inputs['ref_audios'].type_name, 'ANIM_AUDIO_REFERENCES')
         self.assertIn('ref_video_audios', inputs)
+
+    def test_minimax_h3_image_passes_the_reference_array_in_order(self):
+        first = _ImageTensor('first')
+        second = _ImageTensor('second')
+        result = bridge.AnimMiniMaxH3ImageConditioning.execute(
+            clip='clip',
+            prompt='<Picture 1> on <Picture 2>',
+            width=1664,
+            height=2496,
+            vae='vae',
+            ref_images=(first, second),
+        )
+        self.assertEqual(result, ('positive', 'latent'))
+        forwarded = _StockMiniMaxH3ImageConditioning.last_execute
+        self.assertEqual(list(forwarded['images']), ['image_1', 'image_2'])
+        self.assertIs(forwarded['images']['image_1'], first)
+        self.assertIs(forwarded['images']['image_2'], second)
+        self.assertEqual(forwarded['prompt'], '<Picture 1> on <Picture 2>')
+        self.assertEqual((forwarded['width'], forwarded['height']), (1664, 2496))
+        self.assertEqual(forwarded['vae'], 'vae')
+
+    def test_minimax_h3_image_runs_text_to_image_without_references(self):
+        bridge.AnimMiniMaxH3ImageConditioning.execute(
+            clip='clip', prompt='prompt', width=0, height=0,
+        )
+        self.assertIsNone(_StockMiniMaxH3ImageConditioning.last_execute['images'])
+
+    def test_minimax_h3_image_rejects_a_non_reference_input(self):
+        with self.assertRaisesRegex(TypeError, 'Anim Image References'):
+            bridge.AnimMiniMaxH3ImageConditioning.execute(
+                clip='clip', prompt='p', width=0, height=0, ref_images='a.png',
+            )
+
+    def test_minimax_h3_image_replaces_only_the_stock_images_input(self):
+        schema = bridge.AnimMiniMaxH3ImageConditioning.define_schema()
+        ids = [input_spec.id for input_spec in schema.inputs]
+        self.assertEqual(schema.node_id, 'AnimMiniMaxH3ImageConditioning')
+        self.assertEqual(ids, ['clip', 'vae', 'prompt', 'width', 'height', 'ref_images'])
+        self.assertEqual(schema.inputs[-1].type_name, 'ANIM_IMAGE_REFERENCES')
+        self.assertIs(
+            bridge.NODE_CLASS_MAPPINGS['AnimMiniMaxH3ImageConditioning'],
+            bridge.AnimMiniMaxH3ImageConditioning,
+        )
 
     def test_video_and_audio_references_preserve_array_order(self):
         payload = json.dumps(['first.mp4', 'second.mp4'])
