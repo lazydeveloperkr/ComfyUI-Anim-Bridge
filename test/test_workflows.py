@@ -90,3 +90,67 @@ class GenericGenerationWorkflowsTest(unittest.TestCase):
                     self.assertEqual(nodes[link[3]]['inputs'][link[4]]['link'], link[0])
                 if mode=='text2image':
                     self.assertFalse(any(n['type']=='Krea2EditModelPatch' for n in nodes.values()))
+
+
+class MiniMaxH3ImageWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        path = (
+            pathlib.Path(__file__).parents[1]
+            / 'workflows'
+            / 'minimax_h3_image_anim.json'
+        )
+        self.workflow = json.loads(path.read_text(encoding='utf-8'))
+        self.nodes = {node['id']: node for node in self.workflow['nodes']}
+        self.links = {link[0]: link for link in self.workflow['links']}
+
+    def of_type(self, node_type):
+        return [n for n in self.nodes.values() if n['type'] == node_type]
+
+    def source(self, node, input_name):
+        entry = next(i for i in node['inputs'] if i['name'] == input_name)
+        link = self.links[entry['link']]
+        return self.nodes[link[1]], link[2]
+
+    def test_links_are_consistent(self):
+        for link in self.workflow['links']:
+            self.assertIn(link[0], self.nodes[link[1]]['outputs'][link[2]]['links'])
+            self.assertEqual(self.nodes[link[3]]['inputs'][link[4]]['link'], link[0])
+
+    def test_ordered_references_feed_matching_picture_slots(self):
+        # Anim fills reference_N in order; the stock node skips empty slots,
+        # so the filled references become <Picture 1..N> in the same order.
+        images = self.of_type('AnimImageInput')
+        self.assertEqual(
+            [n['widgets_values'][0] for n in images],
+            [f'reference_{i}' for i in range(1, 9)],
+        )
+        self.assertFalse(self.of_type('AnimOptionalImageInput'))
+        self.assertFalse(self.of_type('VAEEncode'))
+        [conditioning] = self.of_type('MiniMaxH3ImageConditioning')
+        for index in range(1, 9):
+            node, slot = self.source(conditioning, f'images.image_{index}')
+            self.assertEqual(node['widgets_values'][0], f'reference_{index}')
+            self.assertEqual(slot, 0)
+
+    def test_scene_resolution_and_output_are_anim_inputs(self):
+        [conditioning] = self.of_type('MiniMaxH3ImageConditioning')
+        prompt, _ = self.source(conditioning, 'prompt')
+        self.assertEqual(prompt['type'], 'AnimTextInput')
+        self.assertEqual(prompt['widgets_values'][0], 'scene')
+        width, width_slot = self.source(conditioning, 'width')
+        height, height_slot = self.source(conditioning, 'height')
+        self.assertEqual(width['type'], 'AnimResolutionInput')
+        self.assertEqual((width['id'], width_slot), (height['id'], height_slot - 1))
+        [save] = self.of_type('SaveImage')
+        prefix, _ = self.source(save, 'filename_prefix')
+        self.assertEqual(prefix['type'], 'AnimSequenceOutput')
+
+    def test_samples_without_cfg_on_the_conditioning_latent(self):
+        [conditioning] = self.of_type('MiniMaxH3ImageConditioning')
+        [sampler] = self.of_type('SamplerCustomAdvanced')
+        latent, slot = self.source(sampler, 'latent_image')
+        self.assertEqual((latent['id'], slot), (conditioning['id'], 1))
+        guider, _ = self.source(sampler, 'guider')
+        self.assertEqual(guider['type'], 'BasicGuider')
+        sigmas, _ = self.source(sampler, 'sigmas')
+        self.assertEqual(len(sigmas['widgets_values'][0].split(',')), 7)

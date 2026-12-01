@@ -304,6 +304,39 @@ It requires ComfyUI v0.37.0 or later and the `Comfy-Org/Qwen-Image-2.1`
 models `qwen_image_2.1_int8_convrot`, `qwen3vl_8b_int8_convrot`, and
 `qwen_image_2.1_vae_bf16`, plus Anim Bridge 10 for ordered reference IDs.
 
+### MiniMax H3 Image generation workflow
+
+`workflows/minimax_h3_image_anim.json` generates a still image with the stock
+`MiniMax H3 Image Conditioning` node. Anim sends a scene prompt, an ordered list
+of up to eight reference images, the output resolution and the filename prefix:
+
+| Anim node | Connected to |
+| --- | --- |
+| `Anim Image Input` `reference_1` … `reference_8` | `images.image_1` … `images.image_8` |
+| `Anim Text Input` `scene` | `prompt` |
+| `Anim Resolution Input` | `width`, `height` |
+| `Anim Sequence Output` | `Save Image` `filename_prefix` |
+
+Anim fills `reference_1`, `reference_2`, … in the order chosen in Anim. The
+stock node skips empty slots, so the filled references are `<Picture 1>`,
+`<Picture 2>`, … in that same order. Sampling uses the model's six-step sigma
+schedule with `euler` and `BasicGuider` (no CFG). There is no automatic prompt
+rewrite, grain cleanup, Edit Lock or upscale stage.
+
+The character's face follows the prompt wording closely. Prompts that keep
+the face:
+
+- refer to images as `<Picture N>`, not `<Image N>`;
+- name the exact image or sheet panel that is the face reference, and list the
+  traits to keep (face shape, eyes, nose, lips, skin tone, hair);
+- leave out ages or looks that contradict the reference;
+- ask for a gentle expression with the eyes open rather than a wide laugh;
+- frame the subject so the face is large, such as a medium close-up.
+
+It requires ComfyUI with MiniMax H3 Image support and the
+`Comfy-Org/MiniMax-H3-Image` models `minimax_h3_image_pruned_int8_convrot`,
+`qwen3vl_32b_minimax_h3_nvfp4_awq` and `minimax_h3_image_vae_fp16`.
+
 ### Krea2 image-edit workflow
 
 `workflows/krea2_image_edit_anim.json` adapts the upstream Krea2 Identity Edit
