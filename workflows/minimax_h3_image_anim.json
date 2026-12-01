@@ -2,18 +2,18 @@
   "id": "f8d6262e-3db4-5e2a-9a22-13f7855cc433",
   "revision": 0,
   "last_node_id": 40,
-  "last_link_id": 24,
+  "last_link_id": 17,
   "nodes": [
     {
       "id": 1,
-      "type": "AnimImageInput",
+      "type": "AnimImageReferences",
       "pos": [
-        -380,
+        -420,
         0
       ],
       "size": [
-        320,
-        110
+        420,
+        360
       ],
       "flags": {},
       "order": 1,
@@ -21,308 +21,44 @@
       "inputs": [],
       "outputs": [
         {
-          "localized_name": "image",
-          "name": "image",
+          "localized_name": "images",
+          "name": "images",
           "type": "IMAGE",
+          "shape": 6,
+          "links": []
+        },
+        {
+          "localized_name": "masks",
+          "name": "masks",
+          "type": "MASK",
+          "shape": 6,
+          "links": []
+        },
+        {
+          "localized_name": "file_names",
+          "name": "file_names",
+          "type": "STRING",
+          "shape": 6,
+          "links": []
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "type": "ANIM_IMAGE_REFERENCES",
           "links": [
             1
           ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
         }
       ],
       "properties": {
-        "Node name for S&R": "AnimImageInput"
+        "Node name for S&R": "AnimImageReferences"
       },
       "widgets_values": [
-        "reference_1",
+        "",
+        8,
         ""
       ],
-      "title": "Reference 1 = <Picture 1>"
-    },
-    {
-      "id": 2,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        140
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            2
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_2",
-        ""
-      ],
-      "title": "Reference 2 = <Picture 2>"
-    },
-    {
-      "id": 3,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        280
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            3
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_3",
-        ""
-      ],
-      "title": "Reference 3 = <Picture 3>"
-    },
-    {
-      "id": 4,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        420
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            4
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_4",
-        ""
-      ],
-      "title": "Reference 4 = <Picture 4>"
-    },
-    {
-      "id": 5,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        560
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            5
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_5",
-        ""
-      ],
-      "title": "Reference 5 = <Picture 5>"
-    },
-    {
-      "id": 6,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        700
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            6
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_6",
-        ""
-      ],
-      "title": "Reference 6 = <Picture 6>"
-    },
-    {
-      "id": 7,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        840
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            7
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_7",
-        ""
-      ],
-      "title": "Reference 7 = <Picture 7>"
-    },
-    {
-      "id": 8,
-      "type": "AnimImageInput",
-      "pos": [
-        -380,
-        980
-      ],
-      "size": [
-        320,
-        110
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "image",
-          "name": "image",
-          "type": "IMAGE",
-          "links": [
-            8
-          ]
-        },
-        {
-          "localized_name": "mask",
-          "name": "mask",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "AnimImageInput"
-      },
-      "widgets_values": [
-        "reference_8",
-        ""
-      ],
-      "title": "Reference 8 = <Picture 8>"
+      "title": "Anim Image References = <Picture 1..N>"
     },
     {
       "id": 10,
@@ -336,7 +72,7 @@
         82
       ],
       "flags": {},
-      "order": 9,
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -345,7 +81,7 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            14
+            7
           ]
         }
       ],
@@ -370,7 +106,7 @@
         106
       ],
       "flags": {},
-      "order": 10,
+      "order": 3,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -379,7 +115,7 @@
           "name": "CLIP",
           "type": "CLIP",
           "links": [
-            9
+            2
           ]
         }
       ],
@@ -405,7 +141,7 @@
         58
       ],
       "flags": {},
-      "order": 11,
+      "order": 4,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -414,8 +150,8 @@
           "name": "VAE",
           "type": "VAE",
           "links": [
-            10,
-            22
+            3,
+            15
           ]
         }
       ],
@@ -429,7 +165,7 @@
     },
     {
       "id": 20,
-      "type": "AnimTextInput",
+      "type": "AnimPromptInput",
       "pos": [
         40,
         20
@@ -439,27 +175,26 @@
         220
       ],
       "flags": {},
-      "order": 12,
+      "order": 5,
       "mode": 0,
       "inputs": [],
       "outputs": [
         {
-          "localized_name": "text",
-          "name": "text",
+          "localized_name": "prompt",
+          "name": "prompt",
           "type": "STRING",
           "links": [
-            11
+            4
           ]
         }
       ],
       "properties": {
-        "Node name for S&R": "AnimTextInput"
+        "Node name for S&R": "AnimPromptInput"
       },
       "widgets_values": [
-        "scene",
         "<Picture 1> is the character reference. Keep her face identical to <Picture 1>. Describe the scene, a gentle expression and a framing where the face is large."
       ],
-      "title": "Image prompt"
+      "title": "Anim Prompt Input"
     },
     {
       "id": 21,
@@ -473,7 +208,7 @@
         110
       ],
       "flags": {},
-      "order": 13,
+      "order": 6,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -482,7 +217,7 @@
           "name": "width",
           "type": "INT",
           "links": [
-            12
+            5
           ]
         },
         {
@@ -490,7 +225,7 @@
           "name": "height",
           "type": "INT",
           "links": [
-            13
+            6
           ]
         }
       ],
@@ -515,7 +250,7 @@
         80
       ],
       "flags": {},
-      "order": 14,
+      "order": 7,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -524,7 +259,7 @@
           "name": "filename_prefix",
           "type": "STRING",
           "links": [
-            24
+            17
           ]
         }
       ],
@@ -538,37 +273,37 @@
     },
     {
       "id": 30,
-      "type": "MiniMaxH3ImageConditioning",
+      "type": "AnimMiniMaxH3ImageConditioning",
       "pos": [
         500,
         0
       ],
       "size": [
         460,
-        420
+        300
       ],
       "flags": {},
-      "order": 18,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "clip",
           "name": "clip",
           "type": "CLIP",
-          "link": 9
+          "link": 2
         },
         {
           "localized_name": "vae",
           "name": "vae",
           "type": "VAE",
-          "link": 10,
+          "link": 3,
           "shape": 7
         },
         {
           "localized_name": "prompt",
           "name": "prompt",
           "type": "STRING",
-          "link": 11,
+          "link": 4,
           "widget": {
             "name": "prompt"
           }
@@ -577,7 +312,7 @@
           "localized_name": "width",
           "name": "width",
           "type": "INT",
-          "link": 12,
+          "link": 5,
           "widget": {
             "name": "width"
           }
@@ -586,65 +321,16 @@
           "localized_name": "height",
           "name": "height",
           "type": "INT",
-          "link": 13,
+          "link": 6,
           "widget": {
             "name": "height"
           }
         },
         {
-          "localized_name": "image_1",
-          "name": "images.image_1",
-          "type": "IMAGE",
+          "localized_name": "ref_images",
+          "name": "ref_images",
+          "type": "ANIM_IMAGE_REFERENCES",
           "link": 1,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_2",
-          "name": "images.image_2",
-          "type": "IMAGE",
-          "link": 2,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_3",
-          "name": "images.image_3",
-          "type": "IMAGE",
-          "link": 3,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_4",
-          "name": "images.image_4",
-          "type": "IMAGE",
-          "link": 4,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_5",
-          "name": "images.image_5",
-          "type": "IMAGE",
-          "link": 5,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_6",
-          "name": "images.image_6",
-          "type": "IMAGE",
-          "link": 6,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_7",
-          "name": "images.image_7",
-          "type": "IMAGE",
-          "link": 7,
-          "shape": 7
-        },
-        {
-          "localized_name": "image_8",
-          "name": "images.image_8",
-          "type": "IMAGE",
-          "link": 8,
           "shape": 7
         }
       ],
@@ -654,7 +340,7 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            15
+            8
           ]
         },
         {
@@ -662,19 +348,19 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            20
+            13
           ]
         }
       ],
       "properties": {
-        "Node name for S&R": "MiniMaxH3ImageConditioning"
+        "Node name for S&R": "AnimMiniMaxH3ImageConditioning"
       },
       "widgets_values": [
         "",
         0,
         0
       ],
-      "title": "MiniMax H3 Image Conditioning"
+      "title": "Anim MiniMax H3 Image Conditioning"
     },
     {
       "id": 31,
@@ -688,7 +374,7 @@
         82
       ],
       "flags": {},
-      "order": 15,
+      "order": 8,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -697,7 +383,7 @@
           "name": "NOISE",
           "type": "NOISE",
           "links": [
-            16
+            9
           ]
         }
       ],
@@ -722,7 +408,7 @@
         58
       ],
       "flags": {},
-      "order": 16,
+      "order": 9,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -731,7 +417,7 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            18
+            11
           ]
         }
       ],
@@ -754,7 +440,7 @@
         100
       ],
       "flags": {},
-      "order": 17,
+      "order": 10,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -763,7 +449,7 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            19
+            12
           ]
         }
       ],
@@ -787,20 +473,20 @@
         50
       ],
       "flags": {},
-      "order": 19,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "model",
           "name": "model",
           "type": "MODEL",
-          "link": 14
+          "link": 7
         },
         {
           "localized_name": "conditioning",
           "name": "conditioning",
           "type": "CONDITIONING",
-          "link": 15
+          "link": 8
         }
       ],
       "outputs": [
@@ -809,7 +495,7 @@
           "name": "GUIDER",
           "type": "GUIDER",
           "links": [
-            17
+            10
           ]
         }
       ],
@@ -830,38 +516,38 @@
         110
       ],
       "flags": {},
-      "order": 20,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "noise",
           "name": "noise",
           "type": "NOISE",
-          "link": 16
+          "link": 9
         },
         {
           "localized_name": "guider",
           "name": "guider",
           "type": "GUIDER",
-          "link": 17
+          "link": 10
         },
         {
           "localized_name": "sampler",
           "name": "sampler",
           "type": "SAMPLER",
-          "link": 18
+          "link": 11
         },
         {
           "localized_name": "sigmas",
           "name": "sigmas",
           "type": "SIGMAS",
-          "link": 19
+          "link": 12
         },
         {
           "localized_name": "latent_image",
           "name": "latent_image",
           "type": "LATENT",
-          "link": 20
+          "link": 13
         }
       ],
       "outputs": [
@@ -870,7 +556,7 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            21
+            14
           ]
         },
         {
@@ -896,20 +582,20 @@
         46
       ],
       "flags": {},
-      "order": 21,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "samples",
           "name": "samples",
           "type": "LATENT",
-          "link": 21
+          "link": 14
         },
         {
           "localized_name": "vae",
           "name": "vae",
           "type": "VAE",
-          "link": 22
+          "link": 15
         }
       ],
       "outputs": [
@@ -918,7 +604,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            23
+            16
           ]
         }
       ],
@@ -938,20 +624,20 @@
         560
       ],
       "flags": {},
-      "order": 22,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "images",
           "name": "images",
           "type": "IMAGE",
-          "link": 23
+          "link": 16
         },
         {
           "localized_name": "filename_prefix",
           "name": "filename_prefix",
           "type": "STRING",
-          "link": 24,
+          "link": 17,
           "widget": {
             "name": "filename_prefix"
           }
@@ -986,7 +672,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "## MiniMax H3 Image for Anim\n\nOrdered references: Anim fills **reference_1 … reference_8** in the order chosen in Anim. Empty slots are skipped, so the filled references become **<Picture 1>, <Picture 2>, …** in that order.\n\n### Prompt rules that keep the character's face\n- Refer to images as `<Picture N>` (not `<Image N>`).\n- Name the exact panel or image that is the face reference, e.g. \"Use the close-up IDENTITY panel of <Picture 1> as the exact face reference\".\n- List the face traits to keep: face shape, eyes, nose, lips, skin tone, hair.\n- Do not add an age or look that contradicts the reference.\n- Prefer a gentle expression with the eyes open; a wide laugh changes the face.\n- Frame so the face is large (medium close-up or closer).\n\nModels (Comfy-Org/MiniMax-H3-Image): `minimax_h3_image_pruned_int8_convrot`, `qwen3vl_32b_minimax_h3_nvfp4_awq`, `minimax_h3_image_vae_fp16`."
+        "## MiniMax H3 Image for Anim\n\nAnim sends the prompt and the reference image file names as one ordered array (**Anim Image References**, up to 8). The array order becomes **<Picture 1>, <Picture 2>, …**.\n\n### Prompt rules that keep the character's face\n- Refer to images as `<Picture N>` (not `<Image N>`).\n- Name the exact panel or image that is the face reference, e.g. \"Use the close-up IDENTITY panel of <Picture 1> as the exact face reference\".\n- List the face traits to keep: face shape, eyes, nose, lips, skin tone, hair.\n- Do not add an age or look that contradicts the reference.\n- Prefer a gentle expression with the eyes open; a wide laugh changes the face.\n- Frame so the face is large (medium close-up or closer).\n\nModels (Comfy-Org/MiniMax-H3-Image): `minimax_h3_image_pruned_int8_convrot`, `qwen3vl_32b_minimax_h3_nvfp4_awq`, `minimax_h3_image_vae_fp16`."
       ],
       "title": "Read me"
     }
@@ -995,69 +681,13 @@
     [
       1,
       1,
-      0,
+      3,
       30,
       5,
-      "IMAGE"
+      "ANIM_IMAGE_REFERENCES"
     ],
     [
       2,
-      2,
-      0,
-      30,
-      6,
-      "IMAGE"
-    ],
-    [
-      3,
-      3,
-      0,
-      30,
-      7,
-      "IMAGE"
-    ],
-    [
-      4,
-      4,
-      0,
-      30,
-      8,
-      "IMAGE"
-    ],
-    [
-      5,
-      5,
-      0,
-      30,
-      9,
-      "IMAGE"
-    ],
-    [
-      6,
-      6,
-      0,
-      30,
-      10,
-      "IMAGE"
-    ],
-    [
-      7,
-      7,
-      0,
-      30,
-      11,
-      "IMAGE"
-    ],
-    [
-      8,
-      8,
-      0,
-      30,
-      12,
-      "IMAGE"
-    ],
-    [
-      9,
       11,
       0,
       30,
@@ -1065,7 +695,7 @@
       "CLIP"
     ],
     [
-      10,
+      3,
       12,
       0,
       30,
@@ -1073,7 +703,7 @@
       "VAE"
     ],
     [
-      11,
+      4,
       20,
       0,
       30,
@@ -1081,7 +711,7 @@
       "STRING"
     ],
     [
-      12,
+      5,
       21,
       0,
       30,
@@ -1089,7 +719,7 @@
       "INT"
     ],
     [
-      13,
+      6,
       21,
       1,
       30,
@@ -1097,7 +727,7 @@
       "INT"
     ],
     [
-      14,
+      7,
       10,
       0,
       34,
@@ -1105,7 +735,7 @@
       "MODEL"
     ],
     [
-      15,
+      8,
       30,
       0,
       34,
@@ -1113,7 +743,7 @@
       "CONDITIONING"
     ],
     [
-      16,
+      9,
       31,
       0,
       35,
@@ -1121,7 +751,7 @@
       "NOISE"
     ],
     [
-      17,
+      10,
       34,
       0,
       35,
@@ -1129,7 +759,7 @@
       "GUIDER"
     ],
     [
-      18,
+      11,
       32,
       0,
       35,
@@ -1137,7 +767,7 @@
       "SAMPLER"
     ],
     [
-      19,
+      12,
       33,
       0,
       35,
@@ -1145,7 +775,7 @@
       "SIGMAS"
     ],
     [
-      20,
+      13,
       30,
       1,
       35,
@@ -1153,7 +783,7 @@
       "LATENT"
     ],
     [
-      21,
+      14,
       35,
       0,
       36,
@@ -1161,7 +791,7 @@
       "LATENT"
     ],
     [
-      22,
+      15,
       12,
       0,
       36,
@@ -1169,7 +799,7 @@
       "VAE"
     ],
     [
-      23,
+      16,
       36,
       0,
       37,
@@ -1177,7 +807,7 @@
       "IMAGE"
     ],
     [
-      24,
+      17,
       22,
       0,
       37,

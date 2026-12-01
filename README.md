@@ -306,20 +306,23 @@ models `qwen_image_2.1_int8_convrot`, `qwen3vl_8b_int8_convrot`, and
 
 ### MiniMax H3 Image generation workflow
 
-`workflows/minimax_h3_image_anim.json` generates a still image with the stock
-`MiniMax H3 Image Conditioning` node. Anim sends a scene prompt, an ordered list
-of up to eight reference images, the output resolution and the filename prefix:
+`workflows/minimax_h3_image_anim.json` generates a still image with MiniMax H3
+Image. Anim sends the prompt and the reference image file names as one ordered
+array, plus the output resolution and the filename prefix:
 
 | Anim node | Connected to |
 | --- | --- |
-| `Anim Image Input` `reference_1` … `reference_8` | `images.image_1` … `images.image_8` |
-| `Anim Text Input` `scene` | `prompt` |
+| `Anim Prompt Input` | `Anim MiniMax H3 Image Conditioning` `prompt` |
+| `Anim Image References` (`max_references` 8) `references` | `Anim MiniMax H3 Image Conditioning` `ref_images` |
 | `Anim Resolution Input` | `width`, `height` |
 | `Anim Sequence Output` | `Save Image` `filename_prefix` |
 
-Anim fills `reference_1`, `reference_2`, … in the order chosen in Anim. The
-stock node skips empty slots, so the filled references are `<Picture 1>`,
-`<Picture 2>`, … in that same order. Sampling uses the model's six-step sigma
+**Anim MiniMax H3 Image Conditioning** is the stock `MiniMax H3 Image
+Conditioning` node with its per-image sockets replaced by one `ref_images`
+input for the `Anim Image References` array. It passes the array, in order, as
+`image_1`, `image_2`, …, so the references are `<Picture 1>`, `<Picture 2>`, …
+in array order. Without references it runs text-to-image. It is registered only
+when ComfyUI includes MiniMax H3 Image. Sampling uses the model's six-step sigma
 schedule with `euler` and `BasicGuider` (no CFG). There is no automatic prompt
 rewrite, grain cleanup, Edit Lock or upscale stage.
 

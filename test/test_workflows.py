@@ -116,27 +116,20 @@ class MiniMaxH3ImageWorkflowTest(unittest.TestCase):
             self.assertIn(link[0], self.nodes[link[1]]['outputs'][link[2]]['links'])
             self.assertEqual(self.nodes[link[3]]['inputs'][link[4]]['link'], link[0])
 
-    def test_ordered_references_feed_matching_picture_slots(self):
-        # Anim fills reference_N in order; the stock node skips empty slots,
-        # so the filled references become <Picture 1..N> in the same order.
-        images = self.of_type('AnimImageInput')
-        self.assertEqual(
-            [n['widgets_values'][0] for n in images],
-            [f'reference_{i}' for i in range(1, 9)],
-        )
-        self.assertFalse(self.of_type('AnimOptionalImageInput'))
-        self.assertFalse(self.of_type('VAEEncode'))
-        [conditioning] = self.of_type('MiniMaxH3ImageConditioning')
-        for index in range(1, 9):
-            node, slot = self.source(conditioning, f'images.image_{index}')
-            self.assertEqual(node['widgets_values'][0], f'reference_{index}')
-            self.assertEqual(slot, 0)
-
-    def test_scene_resolution_and_output_are_anim_inputs(self):
-        [conditioning] = self.of_type('MiniMaxH3ImageConditioning')
+    def test_prompt_and_reference_array_feed_the_h3_image_adapter(self):
+        # Anim sends the prompt and one ordered array of image file names.
+        [references] = self.of_type('AnimImageReferences')
+        self.assertEqual(references['widgets_values'][:2], ['', 8])
+        self.assertFalse(self.of_type('AnimImageInput'))
+        self.assertFalse(self.of_type('MiniMaxH3ImageConditioning'))
+        [conditioning] = self.of_type('AnimMiniMaxH3ImageConditioning')
+        node, slot = self.source(conditioning, 'ref_images')
+        self.assertEqual((node['id'], slot), (references['id'], 3))
         prompt, _ = self.source(conditioning, 'prompt')
-        self.assertEqual(prompt['type'], 'AnimTextInput')
-        self.assertEqual(prompt['widgets_values'][0], 'scene')
+        self.assertEqual(prompt['type'], 'AnimPromptInput')
+
+    def test_resolution_and_output_are_anim_inputs(self):
+        [conditioning] = self.of_type('AnimMiniMaxH3ImageConditioning')
         width, width_slot = self.source(conditioning, 'width')
         height, height_slot = self.source(conditioning, 'height')
         self.assertEqual(width['type'], 'AnimResolutionInput')
@@ -146,7 +139,7 @@ class MiniMaxH3ImageWorkflowTest(unittest.TestCase):
         self.assertEqual(prefix['type'], 'AnimSequenceOutput')
 
     def test_samples_without_cfg_on_the_conditioning_latent(self):
-        [conditioning] = self.of_type('MiniMaxH3ImageConditioning')
+        [conditioning] = self.of_type('AnimMiniMaxH3ImageConditioning')
         [sampler] = self.of_type('SamplerCustomAdvanced')
         latent, slot = self.source(sampler, 'latent_image')
         self.assertEqual((latent['id'], slot), (conditioning['id'], 1))
