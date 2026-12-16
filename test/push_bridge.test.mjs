@@ -45,6 +45,37 @@ test('selected inactive tab is loaded through the native graph loader and queued
   bridge.stop()
 })
 
+test('inactive reactive workflow loads a detached graph and queues once', async () => {
+  const f = fixture()
+  const node = new Proxy({ id: 7, widgets_values: ['original'] }, {})
+  f.second.activeState = new Proxy({ nodes: [node], links: [] }, {})
+  const load = f.app.loadGraphData
+  f.app.loadGraphData = async (graph, ...args) => {
+    assert.deepEqual(graph, { nodes: [{ id: 7, widgets_values: ['original'] }], links: [] })
+    graph.nodes[0].widgets_values[0] = 'edited'
+    await load(graph, ...args)
+  }
+  const command = { type: 'run', workflowId: 'two', name: 'Two', parameters: { prompt: 'New prompt' } }
+  const result = await executeCommand(f.app, f.api, command, () => {}, new EditorOperations(), () => {})
+  assert.equal(f.store.activeWorkflow, f.second)
+  assert.equal(node.widgets_values[0], 'original')
+  assert.equal(f.loads, 1)
+  assert.equal(f.runs, 1)
+  assert.equal(result.promptId, 'p1')
+})
+
+test('an unreadable reactive workflow stops before loading or queueing', async () => {
+  const f = fixture()
+  f.second.activeState = new Proxy({ nodes: [] }, {})
+  f.second.activeState.self = f.second.activeState
+  const command = { type: 'run', workflowId: 'two', name: 'Two', parameters: { prompt: 'New prompt' } }
+  await assert.rejects(executeCommand(f.app, f.api, command, () => {}, new EditorOperations(), () => {}),
+    /could not be copied/)
+  assert.equal(f.loads, 0)
+  assert.equal(f.runs, 0)
+  assert.equal(f.prompt.widgets[0].value, 'old')
+})
+
 test('BFCache page restore starts a fresh socket and removes old listeners/queues', () => {
   const f=fixture();const bridge=startPushBridge({...f,sessionId:'s',tabId:'t',WebSocketImpl:f.Socket,windowImpl:f.browser})
   const socket=f.Socket.all[0];socket.open()
