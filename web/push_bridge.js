@@ -1,12 +1,33 @@
 import { CommandQueue, EditorOperations } from './command_queue.js?v=13-bulk1'
 import { loadInstalledSample, queueAndCapturePromptId } from './input_contract.js?v=13-bulk1'
 import { applySemanticInputs } from './semantic_inputs.js?v=13-bulk1'
-import { trace as consoleTrace, FRONTEND_BUILD } from './bridge_logging.js?v=13-bulk1'
+import { trace as consoleTrace, FRONTEND_BUILD } from './bridge_logging.js?v=13-tabs1'
 
 export function workflowMetadata(store) {
   return (store.openWorkflows || []).map(workflow => ({
     workflowId: workflow.path, name: workflow.filename || workflow.key || workflow.path,
   }))
+}
+
+function copyWorkflowState(state) {
+  try {
+    return structuredClone(state)
+  } catch (error) {
+    if (error.name !== 'DataCloneError') throw error
+  }
+  // ComfyUI can wrap the saved graph or its nodes in reactive proxies.
+  // Read the workflow's JSON representation without mutating the open tab.
+  try {
+    return JSON.parse(JSON.stringify(state, (_, value) => {
+      if (typeof value === 'function' || typeof value === 'symbol' ||
+          (typeof value === 'number' && !Number.isFinite(value))) {
+        throw new TypeError('Unsupported workflow value')
+      }
+      return value
+    }))
+  } catch {
+    throw new Error('The selected workflow could not be copied. Open it in ComfyUI and try again.')
+  }
 }
 
 export async function executeCommand(app, api, command, check, editor, trace = consoleTrace) {
@@ -30,7 +51,7 @@ export async function executeCommand(app, api, command, check, editor, trace = c
       // The native graph loader saves the previous tab and restores this tab.
       const state = workflow.activeState
       if (!state) throw new Error('The selected workflow could not be loaded.')
-      const loaded = await app.loadGraphData(structuredClone(state), true, true, workflow)
+      const loaded = await app.loadGraphData(copyWorkflowState(state), true, true, workflow)
       check()
       if (loaded === false || store.activeWorkflow?.path !== workflow.path) throw new Error('ComfyUI did not activate the selected workflow.')
     }, check)

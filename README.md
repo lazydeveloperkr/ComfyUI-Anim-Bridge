@@ -10,6 +10,10 @@ verifies the actual widgets, and calls the tab's native Run action. Only a small
 receipt, completion/failure and output file descriptors return to Anim. Anim
 never receives the workflow graph or node bindings.
 
+The selected workflow can be open in a background tab. Bridge activates it
+before applying inputs. If the workflow cannot be copied, the command stops
+before queueing. Open that workflow in ComfyUI and try again.
+
 There is no periodic workflow conversion, graph hashing, command polling or task
 status polling. Models and generation settings stay in ComfyUI. Keep a ComfyUI
 browser or Desktop window open to accept requests. Once queued, completion is
