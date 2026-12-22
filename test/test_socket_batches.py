@@ -74,7 +74,7 @@ class SocketBatchTest(unittest.IsolatedAsyncioTestCase):
                 ) as factory:
                     with self.assertRaises(ConnectionResetError):
                         await bridge.anim_bridge_events(types.SimpleNamespace(query=query))
-                self.assertEqual(factory.call_args.kwargs['heartbeat'], 15 if role == 'browser' else None)
+                self.assertEqual(factory.call_args.kwargs['heartbeat'], 60 if role == 'browser' else None)
                 self.assertFalse(push.browsers)
                 self.assertFalse(push.clients)
 

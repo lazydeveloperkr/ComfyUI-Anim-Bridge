@@ -60,7 +60,7 @@ async def run(port):
             # Keep one transport open without reading or replying to any ping.
             silent = await connect('silent', 'd', 3)
             await expect(7)
-            await expect(4, seconds=35)
+            await expect(4, seconds=105)
             if current.closed:
                 raise AssertionError('The responsive browser was removed')
             await silent.close()

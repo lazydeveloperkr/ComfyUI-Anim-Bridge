@@ -155,7 +155,9 @@ async def anim_bridge_events(request):
         return _json({'error': 'A browser identity and role are required'}, 400)
     # Browser WebSockets automatically answer control frames, even in idle tabs.
     # Anim clients keep their existing transport and job lifetime.
-    socket = web.WebSocketResponse(max_msg_size=1024 * 1024, heartbeat=15 if role == 'browser' else None)
+    # aiohttp allows half the heartbeat for a pong. Keep it long enough that a
+    # busy server (e.g. loading a model) does not drop a responsive tab.
+    socket = web.WebSocketResponse(max_msg_size=1024 * 1024, heartbeat=60 if role == 'browser' else None)
     await socket.prepare(request)
     trace('socket.connected', role=role, tabId=key[1], frontendBuild=request.query.get('frontend_build', 'unknown'))
     try:

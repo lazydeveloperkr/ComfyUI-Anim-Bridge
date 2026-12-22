@@ -392,8 +392,10 @@ as separate execution targets. A reconnect from the same document keeps its
 identity and republishes the current list. Old sockets cannot clear a newer
 registration or replay a command.
 
-The server sends a WebSocket ping after 15 seconds of browser inactivity.
-A missing pong normally removes a silent connection within about 25 seconds
+The server sends a WebSocket ping after 60 seconds of browser inactivity
+and allows 30 seconds for the reply, so a brief server stall does not drop a
+responsive tab.
+A missing pong normally removes a silent connection within about 90 seconds
 of its last message. This does not impose a deadline on queued generations.
 After reloading a page, refresh the list in Anim and select the new target.
 
