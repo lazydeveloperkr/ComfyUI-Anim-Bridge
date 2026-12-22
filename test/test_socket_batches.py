@@ -57,3 +57,45 @@ class SocketBatchTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(push.pending)
         self.assertEqual(len(push.jobs), 1000)
         self.assertFalse(any(payload['event'] == 'cancel' for payload in browser.sent))
+
+    async def test_failed_handshake_never_leaves_a_registered_socket(self):
+        for role in ('browser', 'anim'):
+            with self.subTest(role=role):
+                push = bridge.PushBridge(lambda _: {})
+                socket = Socket()
+
+                async def fail(_payload):
+                    raise ConnectionResetError()
+
+                socket.send_json = fail
+                query = {'role': role, 'session_id': 's', 'tab_id': 't'}
+                with patch.object(bridge, '_push', push), patch.object(
+                    bridge.web, 'WebSocketResponse', return_value=socket, create=True
+                ) as factory:
+                    with self.assertRaises(ConnectionResetError):
+                        await bridge.anim_bridge_events(types.SimpleNamespace(query=query))
+                self.assertEqual(factory.call_args.kwargs['heartbeat'], 15 if role == 'browser' else None)
+                self.assertFalse(push.browsers)
+                self.assertFalse(push.clients)
+
+    async def test_browser_transport_loss_clears_metadata_and_notifies_listeners(self):
+        push = bridge.PushBridge(lambda _: {})
+        owner = Socket()
+        push.clients.add(owner)
+
+        class LostSocket(Socket):
+            async def __anext__(self):
+                try:
+                    return await super().__anext__()
+                except StopAsyncIteration:
+                    raise ConnectionResetError()
+
+        socket = LostSocket([{'event': 'metadata', 'workflows': [{'workflowId': 'w', 'name': 'W'}]}])
+        query = {'role': 'browser', 'session_id': 's', 'tab_id': 't'}
+        with patch.object(bridge, '_push', push), patch.object(
+            bridge.web, 'WebSocketResponse', return_value=socket, create=True
+        ):
+            with self.assertRaises(ConnectionResetError):
+                await bridge.anim_bridge_events(types.SimpleNamespace(query=query))
+        self.assertFalse(push.browsers)
+        self.assertEqual([len(event['workflows']) for event in owner.sent], [1, 0])

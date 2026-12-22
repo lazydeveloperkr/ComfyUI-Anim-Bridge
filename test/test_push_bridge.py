@@ -11,7 +11,9 @@ spec.loader.exec_module(module)
 class Socket:
     def __init__(self): self.messages = []; self.closed = False
     async def send_json(self, message): self.messages.append(message)
-    async def close(self): self.closed = True
+    async def close(self, *, code=1000, message=b''):
+        self.closed = True
+        self.close_code = code
 
 class ProtocolTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -33,6 +35,60 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
         task = asyncio.create_task(self.bridge.command(self.owner, payload, lambda _: None))
         await asyncio.sleep(0)
         return task
+
+    async def test_reload_replaces_only_the_predecessor_and_ignores_late_frames(self):
+        items = [{'workflowId': str(i), 'name': str(i)} for i in range(4)]
+        await self.bridge.publish(self.key, self.browser, items[:3], connection_id='before')
+        self.selected = self.bridge.metadata()[0]
+        new_key, new = ('session', 'reload'), Socket()
+        await self.bridge.attach(new_key, new)
+        await self.bridge.publish(new_key, new, items, connection_id='after', replaces='before')
+        await asyncio.gather(*self.bridge.closing)
+        self.assertEqual(self.browser.close_code, 4001)
+        self.assertEqual([w['name'] for w in self.bridge.metadata()], ['0', '1', '2', '3'])
+        self.assertEqual(self.owner.messages[-1]['workflows'], self.bridge.metadata())
+        await self.bridge.publish(self.key, self.browser, items[:3])
+        await self.bridge.detach(self.key, self.browser)
+        self.assertEqual(list(self.bridge.browsers), [new_key])
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            await self.bridge.command(self.owner, {'requestId': 'stale', 'type': 'run', **self.selected,
+                                                   'parameters': {}}, lambda _: None)
+
+    async def test_independent_tabs_with_identical_paths_and_copied_sessions_survive(self):
+        items = [{'workflowId': 'w', 'name': 'W'}]
+        await self.bridge.publish(self.key, self.browser, items, connection_id='original')
+        for key, token, previous in [
+            (('session', 'copy'), 'copy', ''),
+            (('other', 'tab'), 'other', 'original'),
+            (('session', 'new'), 'new', 'obsolete'),
+        ]:
+            socket = Socket()
+            await self.bridge.attach(key, socket)
+            await self.bridge.publish(key, socket, items, connection_id=token, replaces=previous)
+            # A later workflow update must not be allowed to evict a peer.
+            await self.bridge.publish(key, socket, items, connection_id=token, replaces='original')
+        self.assertEqual(len({w['id'] for w in self.bridge.metadata()}), 4)
+        self.assertFalse(self.browser.closed)
+
+    async def test_overlapping_reconnects_do_not_replay_or_clear_the_new_owner(self):
+        task = await self.request()
+        middle, latest = Socket(), Socket()
+        await self.bridge.attach(self.key, middle)
+        await self.bridge.attach(self.key, latest)
+        with self.assertRaises(ConnectionError):
+            await task
+        await self.bridge.publish(self.key, latest, [{'workflowId': 'w', 'name': 'W'}])
+        await self.bridge.publish(self.key, middle, [])
+        await self.bridge.detach(self.key, self.browser)
+        await self.bridge.detach(self.key, middle)
+        await asyncio.gather(*self.bridge.closing)
+        self.assertTrue(middle.closed and self.browser.closed)
+        self.assertFalse(latest.closed)
+        self.assertEqual(self.bridge.metadata(), [self.selected])
+        self.assertEqual(latest.messages, [])
+        self.assertFalse(self.bridge.pending)
+        self.bridge.result(self.browser, {'requestId': 'r', 'applied': True, 'promptId': 'late'})
+        self.assertFalse(self.bridge.jobs)
 
     async def test_metadata_is_only_name_id_and_checks_both(self):
         self.assertEqual(set(self.selected), {'id','name'})

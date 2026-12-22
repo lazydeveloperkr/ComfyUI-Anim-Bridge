@@ -151,3 +151,73 @@ test('invalid input in a batch does not prevent later valid queue submissions', 
     assert.equal(f.runs, 1)
   } finally { bridge.stop() }
 })
+
+function lifecycle(navigation) {
+  const f = fixture()
+  const values = new Map([['anim-bridge-connection', 'previous']])
+  f.browser.sessionStorage = {
+    getItem: key => values.get(key),
+    setItem: (key, value) => values.set(key, value),
+  }
+  f.browser.performance = { getEntriesByType: () => [{ type: navigation }] }
+  const retries = new Set()
+  const bridge = startPushBridge({ ...f, sessionId: 'session', tabId: 'tab',
+    WebSocketImpl: f.Socket, windowImpl: f.browser,
+    schedule(fn) { retries.add(fn); return fn },
+    unschedule(fn) { retries.delete(fn) },
+  })
+  const socket = f.Socket.all[0]
+  socket.open()
+  return { ...f, bridge, socket, retries, values }
+}
+
+test('reload claims the previous connection once and records the new owner', () => {
+  const f = lifecycle('reload')
+  const initial = f.socket.sent[0]
+  assert.equal(initial.replacesConnectionId, 'previous')
+  assert.equal(f.values.get('anim-bridge-connection'), initial.bridgeConnectionId)
+  f.second.filename = 'Edited'
+  f.change()
+  assert.equal(f.socket.sent[1].replacesConnectionId, undefined)
+  f.bridge.stop()
+})
+
+test('ordinary navigation and history restoration never claim copied storage', () => {
+  for (const type of ['navigate', 'back_forward']) {
+    const f = lifecycle(type)
+    assert.equal(f.socket.sent[0].replacesConnectionId, undefined)
+    f.bridge.stop()
+  }
+})
+
+test('replacement stops retries, releases native listeners and ignores late status', () => {
+  const f = lifecycle('reload')
+  f.socket.onclose({ code: 4001 })
+  f.second.filename = 'Edited'
+  f.api.dispatchEvent(new Event('status'))
+  assert.equal(f.socket.sent.length, 1)
+  assert.equal(f.retries.size, 0)
+  assert.equal(f.Socket.all.length, 1)
+})
+
+test('transport loss republishes current workflows once with a fresh connection', () => {
+  const f = lifecycle('reload')
+  f.socket.close()
+  assert.equal(f.retries.size, 1)
+  const [retry] = f.retries
+  f.retries.delete(retry)
+  f.store.openWorkflows.pop()
+  retry()
+  const current = f.Socket.all[1]
+  current.open()
+  assert.equal(current.sent.length, 1)
+  assert.equal(current.sent[0].workflows.length, 1)
+  assert.equal(current.sent[0].replacesConnectionId, undefined)
+  assert.notEqual(current.sent[0].bridgeConnectionId, f.socket.sent[0].bridgeConnectionId)
+  assert.equal(f.values.get('anim-bridge-connection'), current.sent[0].bridgeConnectionId)
+  f.socket.onclose({ code: 4001 })
+  assert.equal(current.readyState, 1)
+  current.close()
+  f.browser.dispatchEvent(new Event('pagehide'))
+  assert.equal(f.retries.size, 0)
+})

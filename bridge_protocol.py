@@ -23,6 +23,7 @@ class PushBridge:
         self.history = history
         self.dispatch_browser = dispatch_browser
         self.browsers = {}
+        self.closing = set()
         self.clients = set()
         self.pending = {}
         self.jobs = {}
@@ -52,22 +53,44 @@ class PushBridge:
         except (ConnectionError, RuntimeError):
             self.clients.discard(socket)
 
+    def _retire(self, key, socket):
+        # Remove ownership before any await. Late EOF from this socket must
+        # never detach a replacement, even during overlapping reconnects.
+        self._remove(key, socket)
+        async def close():
+            try:
+                await socket.close(code=4001, message=b'Replaced')
+            except (ConnectionError, RuntimeError, asyncio.TimeoutError):
+                pass
+        task = asyncio.create_task(close())
+        self.closing.add(task)
+        task.add_done_callback(self.closing.discard)
+
     async def attach(self, key, socket):
         trace('browser.connected', sessionId=key[0], tabId=key[1])
         old = self.browsers.get(key)
         if old:
-            await old['socket'].close()
-            await self.detach(key, old['socket'])
+            self._retire(key, old['socket'])
         self.browsers[key] = {'socket': socket, 'workflows': {}, 'clientId': '', 'connectionId': ''}
+        if old:
+            await self.lists()
 
-    async def publish(self, key, socket, workflows, client_id='', connection_id=''):
+    async def publish(self, key, socket, workflows, client_id='', connection_id='', replaces=''):
         browser = self.browsers.get(key)
         if not browser or browser['socket'] is not socket:
             return
         client_id = client_id if isinstance(client_id, str) and len(client_id) <= 256 else ''
         changed_client = browser['clientId'] != client_id
         browser['clientId'] = client_id
-        browser['connectionId'] = connection_id if isinstance(connection_id, str) and len(connection_id) <= 256 else ''
+        connection_id = connection_id if isinstance(connection_id, str) and len(connection_id) <= 256 else ''
+        # Only the first publication after reload may replace its predecessor.
+        # Duplicated tabs can share session storage and workflow paths.
+        if not browser['connectionId'] and connection_id and replaces and replaces != connection_id:
+            previous = next(((k, b) for k, b in self.browsers.items()
+                             if k != key and k[0] == key[0] and b['connectionId'] == replaces), None)
+            if previous:
+                self._retire(previous[0], previous[1]['socket'])
+        browser['connectionId'] = connection_id
         browser['workflows'] = {str(w['workflowId']): str(w['name']) for w in workflows[:256]
                                 if isinstance(w, dict) and w.get('workflowId') and w.get('name')}
         trace('workflows.received', tabId=key[1], count=len(browser['workflows']), nativeSocket=bool(client_id))
@@ -87,7 +110,7 @@ class PushBridge:
         else:
             await browser['socket'].send_json(payload)
 
-    async def detach(self, key, socket):
+    def _remove(self, key, socket):
         if self.browsers.get(key, {}).get('socket') is not socket:
             return
         del self.browsers[key]
@@ -95,7 +118,11 @@ class PushBridge:
         for owner, target, future in list(self.pending.values()):
             if target is socket and not future.done():
                 future.set_exception(ConnectionError('The selected ComfyUI tab disconnected. Select its new identity after reconnecting.'))
-        await self.lists()
+        return True
+
+    async def detach(self, key, socket):
+        if self._remove(key, socket):
+            await self.lists()
 
     async def disconnect(self, owner):
         self.clients.discard(owner)

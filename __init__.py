@@ -153,17 +153,19 @@ async def anim_bridge_events(request):
     key = (request.query.get('session_id', ''), request.query.get('tab_id', ''))
     if role not in ('browser', 'anim') or (role == 'browser' and not all(key)):
         return _json({'error': 'A browser identity and role are required'}, 400)
-    socket = web.WebSocketResponse(max_msg_size=1024 * 1024)
+    # Browser WebSockets automatically answer control frames, even in idle tabs.
+    # Anim clients keep their existing transport and job lifetime.
+    socket = web.WebSocketResponse(max_msg_size=1024 * 1024, heartbeat=15 if role == 'browser' else None)
     await socket.prepare(request)
     trace('socket.connected', role=role, tabId=key[1], frontendBuild=request.query.get('frontend_build', 'unknown'))
-    if role == 'browser':
-        await _push.attach(key, socket)
-    else:
-        _push.clients.add(socket)
-    await socket.send_json({'event': 'ready', 'bridgeVersion': 13})
-    if role == 'anim':
-        await socket.send_json({'event': 'workflows', 'workflows': _push.metadata()})
     try:
+        if role == 'browser':
+            await _push.attach(key, socket)
+        else:
+            _push.clients.add(socket)
+        await socket.send_json({'event': 'ready', 'bridgeVersion': 13})
+        if role == 'anim':
+            await socket.send_json({'event': 'workflows', 'workflows': _push.metadata()})
         async for message in socket:
             if message.type != WSMsgType.TEXT:
                 continue
@@ -176,7 +178,8 @@ async def anim_bridge_events(request):
                 if role == 'browser':
                     if event == 'metadata':
                         await _push.publish(key, socket, payload.get('workflows') or [],
-                                            payload.get('comfyClientId', ''), payload.get('bridgeConnectionId', ''))
+                                            payload.get('comfyClientId', ''), payload.get('bridgeConnectionId', ''),
+                                            payload.get('replacesConnectionId', ''))
                     elif event == 'result':
                         _push.result(socket, payload)
                     elif event == 'diagnostic':
