@@ -383,6 +383,22 @@ through the workflow's own switch/bypass logic, or keep a separate workflow
 open and select it in Anim. The Bridge never invents a placeholder image,
 video, or audio file because that would silently change the generated result.
 
+## Browser connection cleanup
+
+Reloading a page gives the document a new workflow identity. Its first
+metadata message can replace the previous connection in the same session.
+Only that connection is retired. Two live tabs can still list the same path
+as separate execution targets. A reconnect from the same document keeps its
+identity and republishes the current list. Old sockets cannot clear a newer
+registration or replay a command.
+
+The server sends a WebSocket ping after 60 seconds of browser inactivity
+and allows 30 seconds for the reply, so a brief server stall does not drop a
+responsive tab.
+A missing pong normally removes a silent connection within about 90 seconds
+of its last message. This does not impose a deadline on queued generations.
+After reloading a page, refresh the list in Anim and select the new target.
+
 ## Running a workflow from its tab
 
 Anim connects to `/anim_bridge/v1/events?role=anim`. The initial and changed
@@ -526,6 +542,16 @@ BFCache restoration. `python3 -m unittest discover -s test -p 'test*.py'` covers
 nodes, sample compatibility, RPC correlation, 1,000-command socket batches,
 sender disconnection and the native completion observer. The batch unit tests
 use simulated native queue receipts; they do not run GPU models.
+
+For a connection check, start an isolated local ComfyUI instance with this
+Bridge and no open workflows. Run the following command using ComfyUI's
+Python environment, substituting the test server's port. The check publishes
+temporary workflow names, simulates reload and reconnect, and leaves one
+socket silent until the server removes it. It submits no generation jobs.
+
+```sh
+python test/connection_smoke.py --port 8188
+```
 
 For a real no-model Desktop check, opt in to
 `test/fixtures/custom_nodes/anim_bridge_smoke` under ComfyUI custom_nodes, open

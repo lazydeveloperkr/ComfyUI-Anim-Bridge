@@ -1,7 +1,7 @@
 import { CommandQueue, EditorOperations } from './command_queue.js?v=13-bulk1'
 import { loadInstalledSample, queueAndCapturePromptId } from './input_contract.js?v=13-bulk1'
 import { applySemanticInputs } from './semantic_inputs.js?v=13-bulk1'
-import { trace as consoleTrace, FRONTEND_BUILD } from './bridge_logging.js?v=13-bulk1'
+import { trace as consoleTrace, FRONTEND_BUILD } from './bridge_logging.js?v=13-liveness1'
 
 export function workflowMetadata(store) {
   return (store.openWorkflows || []).map(workflow => ({
@@ -55,6 +55,11 @@ export function startPushBridge({ app, api, sessionId, tabId, WebSocketImpl = We
   consoleTrace('frontend.starting')
   if (!store) throw new Error('ComfyUI workflow store is unavailable')
   const editor = new EditorOperations()
+  // A newly opened tab can inherit a copy of sessionStorage. Only a real
+  // reload may claim the previous document's last connected socket.
+  const storageKey = 'anim-bridge-connection'
+  let replacesConnectionId = windowImpl.performance?.getEntriesByType?.('navigation')[0]?.type === 'reload'
+    ? windowImpl.sessionStorage?.getItem(storageKey) : null
   let stopped = false, state
   function activate() {
     if (stopped || state) return
@@ -86,7 +91,10 @@ export function startPushBridge({ app, api, sessionId, tabId, WebSocketImpl = We
       const serialized = JSON.stringify({ workflows, comfyClientId })
       if (scope.previous === serialized) return
       scope.previous = serialized
-      send({ event: 'metadata', workflows, comfyClientId, bridgeConnectionId: scope.connectionId })
+      send({ event: 'metadata', workflows, comfyClientId, bridgeConnectionId: scope.connectionId,
+        ...(replacesConnectionId ? { replacesConnectionId } : {}) })
+      replacesConnectionId = null
+      windowImpl.sessionStorage?.setItem(storageKey, scope.connectionId)
     }
     // The native status event supplies/refreshes api.clientId after reconnect.
     api.addEventListener('status', publish)
@@ -153,10 +161,11 @@ export function startPushBridge({ app, api, sessionId, tabId, WebSocketImpl = We
         }
       }
       socket.onerror = () => { consoleTrace('socket.error'); socket.close() }
-      socket.onclose = () => {
+      socket.onclose = event => {
         consoleTrace('socket.disconnected')
         queue.close()
         if (!active() || scope.socket !== socket) return
+        if (event?.code === 4001) { stop(); return }
         scope.retry = schedule(connect, Math.min(30000, 500 * 2 ** Math.min(scope.attempt++, 6)))
       }
     }
